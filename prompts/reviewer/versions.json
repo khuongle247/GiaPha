@@ -1,0 +1,104 @@
+{
+  "versions": [
+    {
+      "version": 1,
+      "createdAt": "2026-06-28T06:16:21.755Z",
+      "parentVersion": null,
+      "successRate": 0,
+      "approvalStatus": "active",
+      "isActive": true,
+      "note": "Initial prompt version."
+    },
+    {
+      "version": 2,
+      "createdAt": "2026-06-29T06:16:21.810Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v2 derived from v1."
+    },
+    {
+      "version": 3,
+      "createdAt": "2026-06-29T06:16:21.879Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v3 derived from v1."
+    },
+    {
+      "version": 4,
+      "createdAt": "2026-06-29T06:34:54.583Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v4 derived from v1."
+    },
+    {
+      "version": 5,
+      "createdAt": "2026-06-29T06:37:38.276Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v5 derived from v1."
+    },
+    {
+      "version": 6,
+      "createdAt": "2026-06-29T06:41:21.863Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v6 derived from v1."
+    },
+    {
+      "version": 7,
+      "createdAt": "2026-06-29T06:43:42.904Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v7 derived from v1."
+    },
+    {
+      "version": 8,
+      "createdAt": "2026-06-29T06:44:34.031Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v8 derived from v1."
+    },
+    {
+      "version": 9,
+      "createdAt": "2026-06-29T07:00:58.734Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v9 derived from v1."
+    },
+    {
+      "version": 10,
+      "createdAt": "2026-07-03T05:33:23.714Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v10 derived from v1."
+    },
+    {
+      "version": 11,
+      "createdAt": "2026-07-03T05:36:00.994Z",
+      "parentVersion": 1,
+      "successRate": 0,
+      "approvalStatus": "candidate",
+      "isActive": false,
+      "note": "Candidate v11 derived from v1."
+    }
+  ],
+  "activeVersion": 1
+}

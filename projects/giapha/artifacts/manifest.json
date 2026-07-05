@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifacts": [
+    {
+      "id": "planner:TASK-001",
+      "role": "planner",
+      "taskId": "TASK-001",
+      "path": "artifacts\\planner\\TASK-001.json",
+      "source": "mock",
+      "schemaPath": "outputs/planner-output.schema.json",
+      "createdAt": "2026-07-05T15:10:59.477Z",
+      "updatedAt": "2026-07-05T15:10:59.589Z"
+    }
+  ]
+}

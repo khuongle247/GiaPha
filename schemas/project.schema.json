@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Project Schema v2.0",
+  "description": "Project metadata with document priority system for conflict resolution.",
+  "type": "object",
+  "required": ["name", "type", "phase", "status", "schemaVersion"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+
+    "name": { "type": "string", "minLength": 1 },
+    "displayName": { "type": "string" },
+
+    "type": {
+      "type": "string",
+      "enum": ["flutter", "react", "nextjs", "nodejs", "spring-boot", "java-backend", "fullstack"]
+    },
+
+    "version": { "type": "string" },
+    "phase": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "status": { "type": "string", "enum": ["active", "completed", "archived"] },
+    "currentRole": {
+      "type": "string",
+      "enum": ["planner", "architect", "coder", "reviewer", "debugger"]
+    },
+
+    "modules": { "type": "array", "items": { "type": "string" } },
+    "milestones": { "type": "array", "items": { "type": "string" } },
+
+    "commands": {
+      "type": "object",
+      "properties": {
+        "install": { "type": "string" },
+        "build": { "type": "string" },
+        "test": { "type": "string" },
+        "lint": { "type": "string" }
+      }
+    },
+
+    "documentPriority": {
+      "type": "object",
+      "description": "Priority order for conflict resolution (1 = highest). When documents conflict, lower number wins.",
+      "properties": {
+        "plan/requirements.json": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "plan/features.json": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "plan/nfr.json": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "plan/constraints.json": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "architecture/architecture.json": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "architecture/tech-stack.json": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "rules/planning-rules.md": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "rules/coding-rules.md": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "rules/security-rules.md": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "memory/memory.json": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

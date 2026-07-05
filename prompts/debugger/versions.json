@@ -1,0 +1,14 @@
+{
+  "versions": [
+    {
+      "version": 1,
+      "createdAt": "2026-06-28T06:16:21.758Z",
+      "parentVersion": null,
+      "successRate": 0,
+      "approvalStatus": "active",
+      "isActive": true,
+      "note": "Initial prompt version."
+    }
+  ],
+  "activeVersion": 1
+}

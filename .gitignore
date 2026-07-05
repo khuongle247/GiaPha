@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+logs/
+metrics/
+health/
+experiments/
+prompts/*/v*.md
+workflow/snapshots/
+.DS_Store
+npm-debug.log

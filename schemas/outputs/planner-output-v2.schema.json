@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Planner Output Schema v2.0",
+  "description": "Production-grade planner output with requirement traceability, BDD acceptance criteria, typed dependencies, and self-review.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "metadata",
+    "requirements",
+    "tasks",
+    "milestones",
+    "risks",
+    "selfReview"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "enum": ["2.0.0"] },
+
+    "metadata": {
+      "type": "object",
+      "required": [
+        "plannerVersion",
+        "generatedAt",
+        "source",
+        "planningMode",
+        "sprint",
+        "release",
+        "mvp",
+        "totalEffort",
+        "riskScore"
+      ],
+      "properties": {
+        "plannerVersion": { "type": "string" },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "source": { "type": "string", "enum": ["human", "planner-agent", "system"] },
+        "planningMode": { "type": "string", "enum": ["full", "incremental", "hotfix"] },
+        "sprint": { "type": "string" },
+        "release": { "type": "string" },
+        "mvp": { "type": "boolean" },
+        "taskCount": { "type": "integer", "minimum": 1 },
+        "totalEffort": { "type": "string", "pattern": "^[0-9]+[mhdw]$" },
+        "riskScore": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "assumptions": { "type": "array", "items": { "type": "string" } },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["documents", "description", "resolution"],
+            "properties": {
+              "documents": { "type": "array", "items": { "type": "string" } },
+              "description": { "type": "string", "minLength": 10 },
+              "resolution": { "type": "string", "minLength": 10 }
+            }
+          }
+        }
+      }
+    },
+
+    "requirements": {
+      "type": "array",
+      "description": "Resolved requirements extracted from input documents",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "source", "priority"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^REQ-[0-9]{3}$" },
+          "title": { "type": "string", "minLength": 10 },
+          "source": { "type": "string" },
+          "priority": { "type": "string", "enum": ["P1", "P2", "P3"] },
+          "nfrRefs": { "type": "array", "items": { "type": "string", "pattern": "^NFR-[0-9]{3}$" } }
+        }
+      }
+    },
+
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "module",
+          "priority",
+          "status",
+          "dependencies",
+          "acceptanceCriteria",
+          "definitionOfDone",
+          "estimate",
+          "assignee",
+          "requirementRefs"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^TASK-[0-9]{3,}$" },
+          "title": { "type": "string", "minLength": 10 },
+          "module": { "type": "string", "minLength": 2 },
+          "priority": { "type": "string", "enum": ["P1", "P2", "P3"] },
+          "status": {
+            "type": "string",
+            "enum": ["todo", "in_progress", "blocked", "review", "done", "cancelled"]
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["taskId", "type", "rationale"],
+              "properties": {
+                "taskId": { "type": "string", "pattern": "^TASK-[0-9]{3,}$" },
+                "type": {
+                  "type": "string",
+                  "enum": ["blocks", "blocked-by", "related-to", "optional-after"]
+                },
+                "rationale": { "type": "string", "minLength": 10 }
+              }
+            }
+          },
+          "acceptanceCriteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["scenario", "given", "when", "then"],
+              "properties": {
+                "scenario": { "type": "string", "minLength": 5 },
+                "given": { "type": "string", "minLength": 10 },
+                "when": { "type": "string", "minLength": 10 },
+                "then": { "type": "string", "minLength": 10 }
+              }
+            }
+          },
+          "definitionOfDone": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 10 }
+          },
+          "estimate": { "type": "string", "pattern": "^[0-9]+[mhdw]$" },
+          "assignee": { "type": "string", "enum": ["architect", "coder", "reviewer", "debugger"] },
+          "requirementRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^REQ-[0-9]{3}$" }
+          },
+          "featureRefs": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^FEA-[0-9]{3}$" }
+          },
+          "nfrRefs": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^NFR-[0-9]{3}$" }
+          },
+          "milestoneId": { "type": "string", "pattern": "^MS-[0-9]{3}$" },
+          "description": { "type": "string", "minLength": 20 },
+          "technicalNotes": { "type": "string" }
+        }
+      }
+    },
+
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "tasks", "targetDate", "mvp"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^MS-[0-9]{3}$" },
+          "title": { "type": "string", "minLength": 5 },
+          "description": { "type": "string", "minLength": 20 },
+          "tasks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^TASK-[0-9]{3,}$" }
+          },
+          "targetDate": { "type": "string", "format": "date" },
+          "sprint": { "type": "string" },
+          "release": { "type": "string" },
+          "mvp": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["planned", "in_progress", "completed", "delayed"] }
+        }
+      }
+    },
+
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["description", "probability", "impact", "mitigation", "owner"],
+        "properties": {
+          "description": { "type": "string", "minLength": 10 },
+          "probability": { "type": "string", "enum": ["low", "medium", "high"] },
+          "impact": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+          "mitigation": { "type": "string", "minLength": 20 },
+          "owner": {
+            "type": "string",
+            "enum": ["planner", "architect", "coder", "reviewer", "debugger", "human"]
+          },
+          "affectedTasks": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^TASK-[0-9]{3,}$" }
+          }
+        }
+      }
+    },
+
+    "selfReview": {
+      "type": "object",
+      "required": ["passed", "checks"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["check", "status", "details"],
+            "properties": {
+              "check": { "type": "string", "minLength": 3 },
+              "status": { "type": "string", "enum": ["pass", "fail", "warn"] },
+              "details": { "type": "string", "minLength": 5 }
+            }
+          }
+        }
+      }
+    }
+  }
+}
