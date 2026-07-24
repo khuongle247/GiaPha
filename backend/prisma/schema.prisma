@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(MEMBER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberId  String?  @unique
+  member    Member?  @relation("UserMember", fields: [memberId], references: [id])
+
+  @@map("users")
+}
+
+model Member {
+  id            String    @id @default(uuid())
+  firstName     String
+  lastName      String
+  birthDate     DateTime?
+  deathDate     DateTime?
+  gender        Gender?
+  bio           String?
+  avatar        String?
+  generation    Int?
+  parentId      String?
+  parent        Member?   @relation("FamilyTree", fields: [parentId], references: [id])
+  children      Member[]  @relation("FamilyTree")
+  
+  userId        String?   @unique
+  user          User?     @relation("UserMember")
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("members")
+  @@index([parentId])
+}
+
+model News {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  coverImage  String?
+  published   Boolean  @default(false)
+  publishedAt DateTime?
+  authorId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("news")
+}
+
+model Event {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  eventType   EventType
+  customType  String?
+  eventDate   DateTime
+  location    String?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("events")
+}
+
+enum Role {
+  GUEST
+  MEMBER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum EventType {
+  FAMILY_MEETING
+  MEMORIAL
+  CELEBRATION
+  OTHER
+}
+
+model Milestone {
+  id        String   @id @default(uuid())
+  date      DateTime @default(now())
+  event     String
+  icon      String   @default("Star")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("milestones")
+}
