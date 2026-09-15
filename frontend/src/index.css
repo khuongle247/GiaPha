@@ -44,6 +44,22 @@
     --color-cream: #FFFDE7;
     --color-cream-dark: #FFF8E1;
 
+    /* Heritage Design Tokens (Light) */
+    --heritage-gold: #D97706;
+    --heritage-red: #DC2626;
+    --heritage-green: #059669;
+    --heritage-paper: #FDFBF7;
+    --heritage-card: rgba(255, 255, 255, 0.85);
+    --heritage-border: rgba(217, 119, 6, 0.18);
+
+    /* Motion Tokens */
+    --motion-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-normal: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-slow: 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-ambient: 25s ease-in-out infinite alternate;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+
     --font-heading: 'Inter', system-ui, -apple-system, sans-serif;
     --font-body: 'Inter', system-ui, sans-serif;
     --font-accent: 'Dancing Script', cursive;
@@ -77,37 +93,60 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
-  }
-}
 
-@layer base {
+    /* Heritage Design Tokens (Dark) */
+    --heritage-gold: #F59E0B;
+    --heritage-red: #EF4444;
+    --heritage-green: #10B981;
+    --heritage-paper: #18181B;
+    --heritage-card: rgba(24, 24, 27, 0.8);
+    --heritage-border: rgba(245, 158, 11, 0.22);
+  }
+
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground transition-colors duration-300;
     font-family: var(--font-body);
-    /* Premium Vercel/Linear Mesh Grid + Dots */
+    /* 
+     * ===== MIỀN TÂY NAM BỘ BACKGROUND =====
+     * Kết hợp 3 lớp nền tinh tế:
+     * 1. Sóng nước Mekong (wave) — lớp chính
+     * 2. Họa tiết hoa sen cách điệu — điểm nhấn văn hóa
+     * 3. Chấm bi mờ — giữ hơi thở hiện đại
+     */
     background-image: 
-      linear-gradient(to right, rgba(0, 0, 0, 0.015) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.015) 1px, transparent 1px),
+      /* Lớp 1: Sóng nước Mekong */
+      url("data:image/svg+xml,%3Csvg width='240' height='48' viewBox='0 0 240 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 24 Q30 6 60 24 Q90 42 120 24 Q150 6 180 24 Q210 42 240 24' fill='none' stroke='%231e88e5' stroke-opacity='0.035' stroke-width='1.2'/%3E%3Cpath d='M0 32 Q30 14 60 32 Q90 50 120 32 Q150 14 180 32 Q210 50 240 32' fill='none' stroke='%231e88e5' stroke-opacity='0.02' stroke-width='0.8'/%3E%3Cpath d='M0 16 Q30 -2 60 16 Q90 34 120 16 Q150 -2 180 16 Q210 34 240 16' fill='none' stroke='%231e88e5' stroke-opacity='0.015' stroke-width='0.6'/%3E%3C/svg%3E"),
+      /* Lớp 2: Hoa sen cách điệu (rải rác) */
+      url("data:image/svg+xml,%3Csvg width='400' height='400' viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231e88e5' stroke-opacity='0.025' stroke-width='0.8'%3E%3Cpath d='M80 80 Q90 50 80 20 Q100 50 120 80 Q100 70 80 80Z'/%3E%3Cpath d='M80 80 Q110 90 140 80 Q110 100 80 120 Q90 100 80 80Z'/%3E%3Cpath d='M320 280 Q330 250 320 220 Q340 250 360 280 Q340 270 320 280Z'/%3E%3Cpath d='M320 280 Q350 290 380 280 Q350 300 320 320 Q330 300 320 280Z'/%3E%3Cpath d='M200 200 Q210 170 200 140 Q220 170 240 200 Q220 190 200 200Z'/%3E%3Cpath d='M200 200 Q230 210 260 200 Q230 220 200 240 Q210 220 200 200Z'/%3E%3C/g%3E%3C/svg%3E"),
+      /* Lớp 3: Chấm bi hiện đại */
       radial-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px);
-    background-size: 60px 60px, 60px 60px, 20px 20px;
-    background-position: center top, center top, 0 0;
+    background-size: 240px 48px, 400px 400px, 20px 20px;
+    background-position: center top, 0% 0%, 0 0;
+    background-repeat: repeat, repeat, repeat;
   }
+
   .dark body {
     background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.008) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.008) 1px, transparent 1px),
-      radial-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+      /* Sóng nước tối màu */
+      url("data:image/svg+xml,%3Csvg width='240' height='48' viewBox='0 0 240 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 24 Q30 6 60 24 Q90 42 120 24 Q150 6 180 24 Q210 42 240 24' fill='none' stroke='%2360a5fa' stroke-opacity='0.04' stroke-width='1.2'/%3E%3Cpath d='M0 32 Q30 14 60 32 Q90 50 120 32 Q150 14 180 32 Q210 50 240 32' fill='none' stroke='%2360a5fa' stroke-opacity='0.025' stroke-width='0.8'/%3E%3Cpath d='M0 16 Q30 -2 60 16 Q90 34 120 16 Q150 -2 180 16 Q210 34 240 16' fill='none' stroke='%2360a5fa' stroke-opacity='0.015' stroke-width='0.6'/%3E%3C/svg%3E"),
+      /* Hoa sen tối */
+      url("data:image/svg+xml,%3Csvg width='400' height='400' viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2360a5fa' stroke-opacity='0.03' stroke-width='0.8'%3E%3Cpath d='M80 80 Q90 50 80 20 Q100 50 120 80 Q100 70 80 80Z'/%3E%3Cpath d='M80 80 Q110 90 140 80 Q110 100 80 120 Q90 100 80 80Z'/%3E%3Cpath d='M320 280 Q330 250 320 220 Q340 250 360 280 Q340 270 320 280Z'/%3E%3Cpath d='M320 280 Q350 290 380 280 Q350 300 320 320 Q330 300 320 280Z'/%3E%3Cpath d='M200 200 Q210 170 200 140 Q220 170 240 200 Q220 190 200 200Z'/%3E%3Cpath d='M200 200 Q230 210 260 200 Q230 220 200 240 Q210 220 200 200Z'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px);
   }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
   }
+
   /* Force hardcoded font-serif to use Inter to fix Vietnamese diacritics issues */
   .font-serif {
     font-family: var(--font-heading) !important;
   }
+
   /* Cưỡng chế padding cho input-modern khi dùng kèm icon */
   .input-modern.pl-11 {
     padding-left: 2.75rem !important;
@@ -162,4 +201,94 @@
 
 .btn-modern-secondary {
   @apply inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-medium border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 active:scale-[0.98] transition-all duration-150;
+}
+
+/* ========================================================
+   HERITAGE MODERNISM UTILITIES (70% SaaS + 30% Heritage)
+   ======================================================== */
+
+.glass-heritage {
+  background-color: rgba(253, 251, 247, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(217, 119, 6, 0.2);
+}
+
+.dark .glass-heritage {
+  background-color: rgba(24, 24, 27, 0.88);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+}
+
+.golden-glow {
+  box-shadow: 0 0 25px -5px rgba(217, 119, 6, 0.22);
+}
+
+.dark .golden-glow {
+  box-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.25);
+}
+
+.paper-texture {
+  background-color: var(--heritage-paper);
+}
+
+.text-heritage-gold {
+  color: var(--heritage-gold);
+}
+
+.border-heritage-gold {
+  border-color: var(--heritage-border);
+}
+
+.heritage-card {
+  @apply bg-white/90 dark:bg-zinc-900/90 border border-amber-600/15 dark:border-amber-400/15 rounded-2xl p-6 shadow-[0_4px_20px_-4px_rgba(217,119,6,0.08)] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.4)] transition-all duration-300 hover:shadow-[0_8px_30px_-4px_rgba(217,119,6,0.15)] dark:hover:shadow-[0_8px_30px_-4px_rgba(245,158,11,0.15)] hover:border-amber-500/30;
+}
+
+.heritage-arch {
+  border-radius: 140px 140px 24px 24px;
+}
+
+@screen sm {
+  .heritage-arch {
+    border-radius: 180px 180px 32px 32px;
+  }
+}
+
+.mask-hero-fade {
+  mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+}
+
+@keyframes heritageFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.ambient-float {
+  animation: heritageFloat 22s ease-in-out infinite;
+}
+
+/* ========================================================
+   ACCESSIBILITY & REDUCED MOTION (WCAG 2.1 AA)
+   ======================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .decorative-motion, .ambient-motion, .genealogy-pulse, .floating-particle {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.08 !important;
+  }
+  .glass-heritage, .glass-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }

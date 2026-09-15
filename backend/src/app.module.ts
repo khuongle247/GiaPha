@@ -1,42 +1,43 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
-import { MembersModule } from './modules/members/members.module';
-import { FamilyTreeModule } from './modules/family-tree/family-tree.module';
-import { NewsModule } from './modules/news/news.module';
-import { EventsModule } from './modules/events/events.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuditModule } from './common/audit/audit.module';
+import { FamilyTreesModule } from './modules/family-trees/family-trees.module';
+import { PersonsModule } from './modules/persons/persons.module';
+import { RelationshipsModule } from './modules/relationships/relationships.module';
+import { MembershipsModule } from './modules/memberships/memberships.module';
+import { InvitationsModule } from './modules/invitations/invitations.module';
+import { ContentModule } from './modules/content/content.module';
 import { MilestonesModule } from './modules/milestones/milestones.module';
+import { ClaimRequestsModule } from './modules/claim-requests/claim-requests.module';
+import { KinshipModule } from './modules/kinship/kinship.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT || '5432'),
-      username: process.env.DB_USERNAME || 'postgres',
-      password: process.env.DB_PASSWORD || 'postgres',
-      database: process.env.DB_NAME || 'giapha',
-      autoLoadEntities: true,
-      synchronize: process.env.NODE_ENV !== 'production',
-    }),
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 100,
-    }]),
+    ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
+    PrismaModule,
+    AuditModule,
     AuthModule,
     UsersModule,
-    MembersModule,
-    FamilyTreeModule,
-    NewsModule,
-    EventsModule,
+    FamilyTreesModule,
+    PersonsModule,
+    RelationshipsModule,
+    MembershipsModule,
+    InvitationsModule,
+    ContentModule,
     MilestonesModule,
+    ClaimRequestsModule,
+    KinshipModule,
   ],
   providers: [
     {

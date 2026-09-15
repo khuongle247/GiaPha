@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, GitBranch, Newspaper, Calendar, LogIn, LogOut, Menu, X, Palmtree } from 'lucide-react';
+import { Home, LayoutDashboard, Plus, LogIn, LogOut, Menu, X, BookOpen } from 'lucide-react';
 import { useState } from 'react';
 import { useAuthStore } from '../services/authStore';
 import ThemeToggle from './ThemeToggle';
@@ -13,10 +13,14 @@ export default function Layout() {
 
   const navItems = [
     { path: '/', icon: Home, label: 'Trang Chủ' },
-    { path: '/family-tree', icon: GitBranch, label: 'Gia Phả' },
-    { path: '/members', icon: Users, label: 'Thành Viên' },
-    { path: '/news', icon: Newspaper, label: 'Tin Tức' },
-    { path: '/events', icon: Calendar, label: 'Sự Kiện' },
+    { path: '/story', icon: BookOpen, label: 'Về Một Nếp Nhà' },
+    // { path: '/discover', icon: Compass, label: 'Khám Phá' }, // Tạm ẩn trang Khám Phá
+    ...(isAuthenticated
+      ? [
+          { path: '/dashboard', icon: LayoutDashboard, label: 'Gia Phả Của Tôi' },
+          { path: '/f/new', icon: Plus, label: 'Tạo Gia Phả' },
+        ]
+      : []),
   ];
 
   const isActive = (path: string) => {
@@ -31,29 +35,32 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-300 relative overflow-hidden">
-      {/* Ambient background glows */}
-      <div className="absolute top-[10%] left-[-15%] w-[60vw] h-[60vw] rounded-full bg-blue-500/5 dark:bg-blue-500/10 blur-[130px] pointer-events-none -z-10 animate-pulse" style={{ animationDuration: '8s' }} />
-      <div className="absolute top-[45%] right-[-15%] w-[55vw] h-[55vw] rounded-full bg-rose-500/5 dark:bg-rose-500/8 blur-[130px] pointer-events-none -z-10 animate-pulse" style={{ animationDuration: '10s' }} />
-      <div className="absolute top-[80%] left-[10%] w-[60vw] h-[60vw] rounded-full bg-amber-500/3 dark:bg-amber-500/6 blur-[130px] pointer-events-none -z-10 animate-pulse" style={{ animationDuration: '12s' }} />
+    <div className="min-h-screen flex flex-col text-foreground transition-colors duration-300 relative overflow-hidden">
+      {/* ===== AMBIENT GLOWS ===== */}
+      <div className="absolute top-[5%] left-[-10%] w-[65vw] h-[65vw] rounded-full bg-amber-500/5 dark:bg-amber-500/8 blur-[150px] pointer-events-none -z-10" />
+      <div className="absolute top-[40%] right-[-12%] w-[50vw] h-[50vw] rounded-full bg-emerald-500/5 dark:bg-emerald-500/8 blur-[140px] pointer-events-none -z-10" />
 
       {/* ===== HEADER ===== */}
-      <header className="sticky top-0 z-40 w-full glass-panel border-b">
+      <header className="sticky top-0 z-40 w-full glass-heritage border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3 group">
               <div className="relative">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 bg-primary/10 dark:bg-zinc-800 rounded-xl flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-all duration-300">
-                  <Palmtree className="w-5 h-5 sm:w-6 sm:h-6 text-primary dark:text-zinc-300" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-amber-500/10 dark:bg-amber-400/10 flex items-center justify-center border border-amber-600/30 group-hover:border-amber-500 transition-all duration-300 shadow-sm">
+                  <img
+                    src="/Logo_GiaPha.png"
+                    alt="Logo Gia Phả"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
                 </div>
               </div>
               <div className="hidden sm:block text-left">
-                <h1 className="text-base sm:text-lg font-bold leading-tight font-serif tracking-wide">
+                <h1 className="text-base sm:text-lg font-bold leading-tight font-serif tracking-wide text-foreground group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
                   Gia Phả Dòng Họ
                 </h1>
-                <p className="text-[10px] text-muted-foreground font-semibold tracking-widest uppercase">
-                  Miền Tây Nam Bộ
+                <p className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold tracking-wider">
+                  Vẹn nguyên cội nguồn
                 </p>
               </div>
               <div className="sm:hidden text-left">
@@ -92,7 +99,7 @@ export default function Layout() {
                 {isAuthenticated ? (
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300">
-                      {user?.role === 'SUPER_ADMIN' ? 'S.Admin' : user?.role === 'ADMIN' ? 'Admin' : 'Thành Viên'}
+                      {user?.role === 'SUPER_ADMIN' ? 'S.Admin' : 'Thành Viên'}
                     </span>
                     <button
                       onClick={handleLogout}
@@ -160,7 +167,7 @@ export default function Layout() {
                     <div className="flex items-center justify-between px-4 py-2">
                       <span className="text-xs text-muted-foreground font-semibold">Vai trò</span>
                       <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300">
-                        {user?.role === 'SUPER_ADMIN' ? 'S.Admin' : user?.role === 'ADMIN' ? 'Admin' : 'Thành Viên'}
+                        {user?.role === 'SUPER_ADMIN' ? 'S.Admin' : 'Thành Viên'}
                       </span>
                     </div>
                     <button
@@ -196,28 +203,28 @@ export default function Layout() {
       </main>
 
       {/* ===== FOOTER ===== */}
-      <footer className="border-t border-zinc-200/60 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 text-zinc-650 dark:text-zinc-400 transition-colors">
+      <footer className="border-t border-amber-600/15 dark:border-amber-400/15 bg-white/80 dark:bg-zinc-950/80 text-foreground transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
             {/* Brand */}
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-primary/10 dark:bg-zinc-800 rounded-lg flex items-center justify-center">
-                  <Palmtree className="w-4 h-4 text-primary dark:text-zinc-300" />
+                <div className="w-9 h-9 rounded-xl overflow-hidden bg-amber-600/15 flex items-center justify-center border border-amber-600/30">
+                  <img src="/Logo_GiaPha.png" alt="Logo Gia Phả" className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold font-serif tracking-wider">Gia Phả Dòng Họ</h3>
-                  <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">Sông nước, muôn đời</p>
+                  <h3 className="text-base font-bold font-serif tracking-wider">Gia Phả Dòng Họ</h3>
+                  <p className="text-[10px] text-amber-700 dark:text-amber-400 font-medium">Vẹn nguyên cội nguồn, trường tồn ngàn năm</p>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed max-w-sm">
-                Hệ thống quản lý phả hệ hiện đại được thiết kế riêng cho các dòng tộc miền Tây Nam Bộ, giúp kết nối, lưu giữ và tôn vinh nguồn cội gia đình qua các thế hệ.
+                Nền tảng số gìn giữ cội nguồn &amp; gia phong Việt Nam. Kết hợp công nghệ hiện đại với sự tôn kính sâu sắc tổ tiên và phong tục cúng giỗ truyền đời.
               </p>
             </div>
 
             {/* Quick Links */}
             <div className="space-y-4">
-              <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-200 uppercase tracking-widest">
+              <h4 className="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase tracking-widest">
                 Đường Dẫn Nhanh
               </h4>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -225,7 +232,7 @@ export default function Layout() {
                   <Link
                     key={link.path}
                     to={link.path}
-                    className="hover:text-primary transition-colors text-muted-foreground"
+                    className="hover:text-amber-600 transition-colors text-muted-foreground"
                   >
                     {link.label}
                   </Link>
@@ -235,33 +242,25 @@ export default function Layout() {
 
             {/* Cultural Motto */}
             <div className="space-y-4">
-              <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-200 uppercase tracking-widest">
+              <h4 className="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase tracking-widest">
                 Bảo Tồn Bản Sắc
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Tự hào gìn giữ nếp nhà Việt Nam, mang tinh thần phóng khoáng sông nước Mekong, kết nối con cháu gần xa hướng về gốc tổ.
+                Tự hào gìn giữ nếp nhà Việt Nam, tôn vinh ngày cúng giỗ Tiên Thường (ngày dưới) Nam Bộ, kết nối con cháu muôn phương hướng về gốc tổ.
               </p>
-              <div className="flex items-center gap-2">
-                {['🌴', '🌾', '⛵'].map((emoji, i) => (
-                  <span key={i} className="w-7 h-7 rounded-lg bg-zinc-200/50 dark:bg-zinc-800/50 flex items-center justify-center text-xs shadow-inner">
-                    {emoji}
-                  </span>
-                ))}
+              <div className="text-xs text-amber-800 dark:text-amber-300 font-serif italic pt-1">
+                “Cây có cội mới nở cành xanh ngọn — Nước có nguồn mới chảy xiết thành sông”
               </div>
             </div>
           </div>
 
           {/* Bottom bar */}
-          <div className="mt-8 pt-6 border-t border-zinc-200/50 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-muted-foreground">
+          <div className="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-muted-foreground">
             <div className="flex flex-col sm:flex-row items-center gap-2">
-              <p>© 2026 Gia Phả Miền Nam. Tất cả quyền được bảo lưu.</p>
-              <span className="hidden sm:inline text-zinc-300 dark:text-zinc-800">•</span>
-              <p className="font-medium text-zinc-700 dark:text-zinc-300">
-                Created by <span className="text-primary">Kyro</span>
-              </p>
+              <p>© 2026 Gia Phả Dòng Họ. Giữ trọn cội nguồn — Trường tồn ngàn năm.</p>
             </div>
-            <p className="font-serif italic text-zinc-400 dark:text-zinc-650">
-              "Nước chảy xuôi dòng, con cháu đồng tâm" — Kết nối nguồn cội
+            <p className="font-serif italic text-amber-800/80 dark:text-amber-400/80">
+              Đạo hiếu lưu truyền — Con thảo cháu hiền muôn thuở vinh hoa
             </p>
           </div>
         </div>

@@ -1,10 +1,13 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import { User } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
@@ -16,7 +19,6 @@ export class AuthService {
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.prisma.user.findUnique({
       where: { email },
-      include: { member: true },
     });
 
     if (user && (await bcrypt.compare(password, user.password))) {
@@ -28,58 +30,87 @@ export class AuthService {
 
   async login(loginDto: LoginDto) {
     const user = await this.validateUser(loginDto.email, loginDto.password);
-    
+
     if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     }
 
     const payload = {
       sub: user.id,
       email: user.email,
-      role: user.role,
     };
+
+    const memberships = await this.prisma.familyTreeMember.findMany({
+      where: { userId: user.id, status: 'ACTIVE' },
+      orderBy: { joinedAt: 'asc' },
+      select: {
+        id: true,
+        role: true,
+        personId: true,
+        person: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            generation: true,
+          },
+        },
+        familyTree: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            surname: true,
+            coverImage: true,
+            privacy: true,
+          },
+        },
+      },
+    });
 
     return {
       access_token: this.jwtService.sign(payload),
       user: {
         id: user.id,
         email: user.email,
+        fullName: user.fullName,
+        avatar: user.avatar,
         role: user.role,
-        member: user.member,
+        memberships,
       },
     };
   }
 
   async register(registerDto: RegisterDto) {
+    const existing = await this.prisma.user.findUnique({
+      where: { email: registerDto.email },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new ConflictException('Email này đã được sử dụng');
+    }
+
     const hashedPassword = await bcrypt.hash(registerDto.password, 10);
-    
+
     const user = await this.prisma.user.create({
       data: {
         email: registerDto.email,
         password: hashedPassword,
-        role: 'MEMBER',
-        member: {
-          create: {
-            firstName: registerDto.firstName,
-            lastName: registerDto.lastName,
-          }
-        }
+        fullName: registerDto.fullName,
       },
-      include: { member: true },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        createdAt: true,
+      },
     });
 
-    const { password: _, ...result } = user;
-    return result;
+    return user;
   }
 
-  async validateUserById(id: string): Promise<any> {
-    return this.prisma.user.findUnique({
-      where: { id },
-      include: { member: true },
-    });
-  }
-
-  async logout(user: any) {
+  async logout() {
     return { message: 'Đăng xuất thành công' };
   }
 }

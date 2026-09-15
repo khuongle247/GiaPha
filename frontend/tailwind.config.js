@@ -54,6 +54,13 @@ export default {
           river: "#1E88E5",
           sen: "#E91E63",
           dat: "#5D4037",
+        },
+        heritage: {
+          gold: "var(--heritage-gold)",
+          red: "var(--heritage-red)",
+          green: "var(--heritage-green)",
+          paper: "var(--heritage-paper)",
+          border: "var(--heritage-border)",
         }
       },
       borderRadius: {

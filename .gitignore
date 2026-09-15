@@ -9,6 +9,8 @@ node_modules/
 # Build outputs
 dist/
 build/
+*.tsbuildinfo
+
 
 # IDEs
 .vscode/
@@ -17,3 +19,12 @@ build/
 # OS Files
 .DS_Store
 Thumbs.db
+
+# Logs & Temporary Scratch Files
+*.log
+logs/*.log
+logs/*.sql
+logs/*.txt
+logs/*.ps1
+logs/old-*
+

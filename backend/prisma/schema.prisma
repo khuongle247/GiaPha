@@ -7,78 +7,64 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  role      Role     @default(MEMBER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// ==============================
+// Enums
+// ==============================
 
-  memberId  String?  @unique
-  member    Member?  @relation("UserMember", fields: [memberId], references: [id])
-
-  @@map("users")
-}
-
-model Member {
-  id            String    @id @default(uuid())
-  firstName     String
-  lastName      String
-  birthDate     DateTime?
-  deathDate     DateTime?
-  gender        Gender?
-  bio           String?
-  avatar        String?
-  generation    Int?
-  parentId      String?
-  parent        Member?   @relation("FamilyTree", fields: [parentId], references: [id])
-  children      Member[]  @relation("FamilyTree")
-  
-  userId        String?   @unique
-  user          User?     @relation("UserMember")
-  
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  @@map("members")
-  @@index([parentId])
-}
-
-model News {
-  id          String   @id @default(uuid())
-  title       String
-  content     String
-  coverImage  String?
-  published   Boolean  @default(false)
-  publishedAt DateTime?
-  authorId    String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("news")
-}
-
-model Event {
-  id          String    @id @default(uuid())
-  title       String
-  description String?
-  eventType   EventType
-  customType  String?
-  eventDate   DateTime
-  location    String?
-  createdBy   String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  @@map("events")
-}
-
-enum Role {
-  GUEST
-  MEMBER
-  ADMIN
+enum PlatformRole {
+  USER
   SUPER_ADMIN
+}
+
+enum FtRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum Privacy {
+  PRIVATE
+  FAMILY_ONLY
+  PUBLIC
+}
+
+enum RelType {
+  PARENT_CHILD
+  SPOUSE
+}
+
+enum ParentKind {
+  BIOLOGICAL
+  ADOPTIVE
+  STEP
+}
+
+enum SpouseStatus {
+  MARRIED
+  DIVORCED
+  WIDOWED
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+enum ClaimStatus {
+  UNCLAIMED
+  INVITED
+  CLAIMED
+}
+
+enum ClaimRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
 }
 
 enum Gender {
@@ -87,20 +73,293 @@ enum Gender {
   OTHER
 }
 
-enum EventType {
-  FAMILY_MEETING
-  MEMORIAL
-  CELEBRATION
-  OTHER
+model FamilyTree {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  surname     String?
+  description String?
+  coverImage  String?
+  privacy     Privacy   @default(PRIVATE)
+  settings    Json      @default("{}")
+  creatorId   String
+  creator     User      @relation(fields: [creatorId], references: [id])
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  persons       Person[]
+  relationships Relationship[]
+  members       FamilyTreeMember[]
+  invitations   Invitation[]
+  auditLogs     AuditLog[]
+  events        Event[]
+  newsItems     NewsItem[]
+  milestones    Milestone[]
+  claimRequests ClaimRequest[]
+
+  @@index([creatorId])
+  @@index([privacy])
+  @@map("family_trees")
+}
+
+model FamilyTreeMember {
+  id           String   @id @default(uuid())
+  familyTreeId String
+  userId       String
+  role         FtRole   @default(VIEWER)
+  status       String   @default("ACTIVE") // ACTIVE | LEFT
+  personId     String?  @unique
+  joinedAt     DateTime @default(now())
+
+  familyTree FamilyTree @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  person     Person?    @relation(fields: [personId], references: [id])
+
+  @@unique([familyTreeId, userId])
+  @@index([userId])
+  @@index([familyTreeId])
+  @@map("family_tree_members")
+}
+
+model Person {
+  id              String      @id @default(uuid())
+  familyTreeId    String
+  firstName       String
+  lastName        String?
+  gender          Gender?
+  birthDate       DateTime?
+  deathDate       DateTime?
+  bio             String?
+  avatar          String?
+  generation      Int         @default(1)
+  birthOrder      Int?
+  accountStatus   ClaimStatus @default(UNCLAIMED)
+  createdByUserId String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  familyTree FamilyTree @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+
+  relationshipsAsChild    Relationship[] @relation("RChild")
+  relationshipsAsParent   Relationship[] @relation("RParent")
+  relationshipsAsPartnerA Relationship[] @relation("RPartnerA")
+  relationshipsAsPartnerB Relationship[] @relation("RPartnerB")
+
+  claimedByMemberships FamilyTreeMember[]
+  invitedFor           Invitation[]
+  claimRequests        ClaimRequest[]
+
+  @@index([familyTreeId])
+  @@index([familyTreeId, lastName, firstName])
+  @@map("persons")
+}
+
+model Relationship {
+  id           String       @id @default(uuid())
+  familyTreeId String
+  type         RelType
+  parentKind   ParentKind?
+  parentId     String?
+  childId      String?
+  partnerAId   String?
+  partnerBId   String?
+  spouseStatus SpouseStatus @default(MARRIED)
+  marriedDate  DateTime?
+  createdAt    DateTime     @default(now())
+
+  child    Person? @relation("RChild", fields: [childId], references: [id], onDelete: Cascade)
+  parent   Person? @relation("RParent", fields: [parentId], references: [id], onDelete: Cascade)
+  partnerA Person? @relation("RPartnerA", fields: [partnerAId], references: [id], onDelete: Cascade)
+  partnerB Person? @relation("RPartnerB", fields: [partnerBId], references: [id], onDelete: Cascade)
+
+  familyTree FamilyTree @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+
+  @@unique([type, childId, parentId, parentKind])
+  @@index([familyTreeId])
+  @@index([childId])
+  @@index([parentId])
+  @@index([partnerAId])
+  @@index([partnerBId])
+  @@map("relationships")
+}
+
+model Invitation {
+  id            String       @id @default(uuid())
+  familyTreeId  String
+  inviterUserId String
+  targetEmail   String?
+  token         String       @unique
+  role          FtRole       @default(VIEWER)
+  personId      String?
+  status        InviteStatus @default(PENDING)
+  expiresAt     DateTime?
+  respondedAt   DateTime?
+  createdAt     DateTime     @default(now())
+
+  familyTree FamilyTree @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+  person     Person?    @relation(fields: [personId], references: [id])
+
+  @@index([targetEmail])
+  @@index([familyTreeId, status])
+  @@map("invitations")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorUserId  String?
+  familyTreeId String?
+  action       String
+  entityType   String
+  entityId     String
+  beforeData   Json?
+  afterData    Json?
+  ip           String?
+  createdAt    DateTime @default(now())
+
+  actor      User?       @relation(fields: [actorUserId], references: [id])
+  familyTree FamilyTree? @relation(fields: [familyTreeId], references: [id])
+
+  @@index([familyTreeId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+// ==============================
+// Content scoped per tenant
+// ==============================
+
+model Event {
+  id           String   @id @default(uuid())
+  familyTreeId String
+  title        String
+  description  String?
+  eventType    String   @default("OTHER")
+  customType   String?
+  eventDate    DateTime
+  location     String?
+  createdBy    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  familyTree FamilyTree @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+
+  @@index([familyTreeId])
+  @@map("events")
 }
 
 model Milestone {
-  id        String   @id @default(uuid())
-  date      DateTime @default(now())
-  event     String
-  icon      String   @default("Star")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String   @id @default(uuid())
+  familyTreeId    String
+  date            DateTime
+  event           String
+  icon            String   @default("Star") // Star | Heart | Users | Calendar
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
+  familyTree FamilyTree @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+
+  @@index([familyTreeId, date])
   @@map("milestones")
+}
+
+model NewsItem {
+  id           String    @id @default(uuid())
+  familyTreeId String
+  title        String
+  content      String
+  coverImage   String?
+  published    Boolean   @default(false)
+  publishedAt  DateTime?
+  authorId     String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  familyTree FamilyTree    @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+  author     User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likes      NewsLike[]
+  comments   NewsComment[]
+
+  @@index([familyTreeId])
+  @@index([authorId])
+  @@map("news_items")
+}
+
+model NewsLike {
+  id         String   @id @default(uuid())
+  newsItemId String
+  userId     String
+  type       String   @default("LIKE")
+  createdAt  DateTime @default(now())
+
+  newsItem NewsItem @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([newsItemId, userId])
+  @@index([newsItemId])
+  @@index([userId])
+  @@map("news_likes")
+}
+
+model NewsComment {
+  id         String   @id @default(uuid())
+  newsItemId String
+  userId     String
+  parentId   String?
+  content    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  newsItem NewsItem      @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent   NewsComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  NewsComment[] @relation("CommentReplies")
+
+  @@index([newsItemId, createdAt])
+  @@index([userId])
+  @@index([parentId])
+  @@map("news_comments")
+}
+
+model User {
+  id           String             @id @default(uuid())
+  email        String             @unique
+  password     String
+  fullName     String?
+  avatar       String?
+  role         PlatformRole       @default(USER)
+  memberships  FamilyTreeMember[]
+  auditLogs    AuditLog[]
+  createdTrees FamilyTree[]
+  claimRequests ClaimRequest[]
+  newsItems    NewsItem[]
+  newsLikes    NewsLike[]
+  newsComments NewsComment[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@map("users")
+}
+
+model ClaimRequest {
+  id           String             @id @default(uuid())
+  familyTreeId String
+  userId       String
+  personId     String
+  status       ClaimRequestStatus @default(PENDING)
+  note         String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  familyTree FamilyTree @relation(fields: [familyTreeId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  person     Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([familyTreeId, status])
+  @@index([userId])
+  @@index([personId])
+  @@map("claim_requests")
 }

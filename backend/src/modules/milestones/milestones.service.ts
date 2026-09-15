@@ -1,60 +1,108 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateMilestoneDto } from './dto/create-milestone.dto';
-import { UpdateMilestoneDto } from './dto/update-milestone.dto';
+import { AuditService } from '../../common/audit/audit.service';
+import { CreateMilestoneDto, UpdateMilestoneDto } from './dto/milestone.dto';
 
 @Injectable()
-export class MilestonesService implements OnModuleInit {
-  constructor(private prisma: PrismaService) {}
+export class MilestonesService {
+  constructor(
+    private prisma: PrismaService,
+    private audit: AuditService,
+  ) {}
 
-  async onModuleInit() {
-    // Auto-seed default milestones if none exist
-    const count = await this.prisma.milestone.count();
-    if (count === 0) {
-      const defaultMilestones = [
-        { date: new Date('1920-01-01'), event: 'Thủy tổ khai sinh dòng họ tại làng Việt Khê', icon: 'Star' },
-        { date: new Date('1945-01-01'), event: 'Thế hệ thứ 2 phát triển, lập nghiệp mở rộng gia tộc', icon: 'Heart' },
-        { date: new Date('1975-01-01'), event: 'Thế hệ thứ 3 - Thời kỳ hội nhập, định cư nhiều tỉnh miền Tây', icon: 'Star' },
-        { date: new Date('2000-01-01'), event: 'Thế hệ thứ 4 - Kết nối tri thức và toàn cầu hóa', icon: 'Heart' },
-        { date: new Date('2026-01-01'), event: 'Số hóa gia phả dòng tộc - Kết nối cội nguồn muôn đời', icon: 'Star' },
-      ];
-      for (const m of defaultMilestones) {
-        await this.prisma.milestone.create({ data: m });
-      }
-      console.log('Seeded 5 default historical milestones successfully.');
-    }
+  async list(ftId: string) {
+    return this.prisma.milestone.findMany({
+      where: { familyTreeId: ftId },
+      orderBy: { date: 'asc' },
+    });
   }
 
-  async findAll() {
-    return this.prisma.milestone.findMany({
-      orderBy: {
-        date: 'asc',
+  async create(
+    ftId: string,
+    actor: { userId: string },
+    ip: string | null,
+    dto: CreateMilestoneDto,
+  ) {
+    const created = await this.prisma.milestone.create({
+      data: {
+        familyTreeId: ftId,
+        date: new Date(dto.date),
+        event: dto.event.trim(),
+        icon: dto.icon,
+        createdByUserId: actor.userId,
       },
     });
+
+    await this.audit.record({
+      actorUserId: actor.userId,
+      familyTreeId: ftId,
+      action: 'MILESTONE.CREATE',
+      entityType: 'Milestone',
+      entityId: created.id,
+      afterData: { date: dto.date, event: dto.event, icon: dto.icon },
+      ip,
+    });
+
+    return created;
   }
 
-  async findOne(id: string) {
-    return this.prisma.milestone.findUnique({
+  async update(
+    ftId: string,
+    id: string,
+    actor: { userId: string },
+    ip: string | null,
+    dto: UpdateMilestoneDto,
+  ) {
+    const before = await this.prisma.milestone.findFirst({
+      where: { id, familyTreeId: ftId },
+    });
+    if (!before) throw new NotFoundException('Cột mốc không tồn tại');
+
+    const updated = await this.prisma.milestone.update({
       where: { id },
+      data: {
+        date: dto.date ? new Date(dto.date) : undefined,
+        event: dto.event?.trim(),
+        icon: dto.icon,
+      },
     });
+
+    await this.audit.record({
+      actorUserId: actor.userId,
+      familyTreeId: ftId,
+      action: 'MILESTONE.UPDATE',
+      entityType: 'Milestone',
+      entityId: id,
+      beforeData: { date: before.date, event: before.event, icon: before.icon },
+      afterData: { date: updated.date, event: updated.event, icon: updated.icon },
+      ip,
+    });
+
+    return updated;
   }
 
-  async create(data: CreateMilestoneDto) {
-    return this.prisma.milestone.create({
-      data,
+  async remove(ftId: string, id: string, actor: { userId: string }, ip: string | null) {
+    const before = await this.prisma.milestone.findFirst({
+      where: { id, familyTreeId: ftId },
+      select: { id: true, event: true },
     });
-  }
+    if (!before) throw new NotFoundException('Cột mốc không tồn tại');
 
-  async update(id: string, data: UpdateMilestoneDto) {
-    return this.prisma.milestone.update({
-      where: { id },
-      data,
-    });
-  }
+    await this.prisma.milestone.delete({ where: { id } });
 
-  async remove(id: string) {
-    return this.prisma.milestone.delete({
-      where: { id },
+    await this.audit.record({
+      actorUserId: actor.userId,
+      familyTreeId: ftId,
+      action: 'MILESTONE.DELETE',
+      entityType: 'Milestone',
+      entityId: id,
+      beforeData: { event: before.event },
+      ip,
     });
+
+    return { message: 'Đã xóa cột mốc' };
   }
 }

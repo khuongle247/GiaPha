@@ -1,130 +1,73 @@
-# Gia Phả Dòng Họ
+# Gia Phả — Nền tảng gia phả cho mọi gia đình
 
-Hệ thống quản lý gia phả hiện đại với kiến trúc fullstack.
+> **Mỗi gia đình một cây gia phả riêng** — dù là họ Lê, họ Nguyễn hay hai nhánh họ Lê khác nhau không liên quan. Họ chỉ là thông tin mô tả; các cây hoàn toàn độc lập.
 
-> **Created by Kyro**
+## Kiến trúc (Multi-Tenant)
 
-## Công Nghệ
+| Khái niệm | Ý nghĩa |
+|---|---|
+| **User** | Tài khoản đăng nhập (email + mật khẩu) |
+| **Person** | Nhân vật trên cây — **không cần tài khoản** (ông cố, bà nội…) |
+| **FamilyTree** | Workspace riêng của một gia đình; mọi dữ liệu gắn `familyTreeId` |
+| **FamilyTreeMember** | User ∈ FamilyTree với vai trò **OWNER / ADMIN / EDITOR / VIEWER** |
+| **Relationship** | PARENT_CHILD (đa cha, có ADOPTIVE/STEP) & SPOUSE (đa hôn phối) |
+| **Invitation** | Mời gắn vào Person có sẵn → người thân claim "Đây là tôi", không sinh bản sao |
 
-| Layer | Công nghệ |
-|-------|-----------|
-| Backend | NestJS + TypeScript + Prisma + PostgreSQL |
-| Frontend | React 18 + Vite + Tailwind CSS |
-| Auth | JWT + Passport |
-| State | Zustand + TanStack Query |
-| Forms | React Hook Form + Zod |
+Công nghệ: NestJS + Prisma + PostgreSQL · React 18 + Vite + Tailwind · d3 (cây top-down có cặp vợ chồng) · JWT + Guards tenant-isolation · AuditLog DB.
 
-## Cấu trúc thư mục
+## Chạy dự án
 
-```
-giapha/
-├── backend/               # NestJS API server
-│   ├── src/modules/       # auth, users, members, family-tree, news, events
-│   ├── prisma/            # Database schema & migrations
-│   └── package.json
-│
-├── frontend/              # React SPA
-│   ├── src/pages/         # Home, Login, Register, Members, FamilyTree, News, Events
-│   └── package.json
-│
-├── docs/                  # 📚 Tài liệu dự án (có thể mở rộng)
-│   ├── rules/             # Quy tắc phát triển
-│   │   └── rule_AI.md
-│   ├── plans/             # Kế hoạch phát triển
-│   │   └── plan.md
-│   ├── architecture/      # Kiến trúc hệ thống
-│   │   └── architecture.md
-│   └── guides/            # Hướng dẫn
-│       └── setup-guide.md
-│
-└── logs/                  # 📝 Nhật ký thay đổi (bắt buộc ghi)
-    └── CHANGELOG.md
+```bash
+# 1. Database (Docker Desktop phải mở)
+docker compose -f docker/docker-compose.yml up -d      # PostgreSQL :5445
+
+# 2. Backend (terminal 1)
+cd backend && npm install
+npx prisma db push        # đồng bộ schema
+npm run db:seed           # dữ liệu demo 3 gia phả
+npm run dev               # http://localhost:4000
+
+# 3. Frontend (terminal 2)
+cd frontend && npm install && npm run dev   # http://localhost:3000
 ```
 
-> **Lưu ý**: Cấu trúc `docs/` được thiết kế theo module — mỗi category là một thư mục riêng. Khi dự án lớn lên, chỉ cần thêm file mới vào thư mục tương ứng, không lo quá tải.
+## Tài khoản demo (sau seed)
 
-## Cài đặt nhanh
+> 📖 Xem hướng dẫn chi tiết & kịch bản kiểm thử tại: [THONG_TIN_TAI_KHOAN_MAU.md](file:///d:/Du_An/GiaPha/giapha/THONG_TIN_TAI_KHOAN_MAU.md)
 
-Để khởi chạy dự án lần đầu tiên (hoặc khi mới clone dự án về):
+| Email | Mật khẩu | Vai trò |
+|---|---|---|
+| `khuong@giapha.com` | `Admin@123` | OWNER "Gia phả Lê A" (PRIVATE) + SUPER_ADMIN nền tảng |
+| `hoa@giapha.com` | `Member@123` | OWNER "Gia phả Lê B" (PUBLIC) |
+| `minh@nguyen.vn` | `Member@123` | OWNER "Nguyễn bên ngoại" · có lời mời PENDING vào Lê A (token: `demo-invite-cau-2-token`) |
 
-### Cách 1: Sử dụng Script tự động (Khuyên dùng)
-1. Mở **Docker Desktop** trên máy tính của bạn.
-2. Chạy file script tương ứng với hệ điều hành ở thư mục gốc của dự án:
-   * **Windows**: Click đúp vào file `setup.bat` (hoặc chạy trong cmd: `setup.bat`).
-   * **macOS / Linux**: Chạy lệnh `chmod +x setup.sh && ./setup.sh` trong terminal.
-3. Script sẽ tự động:
-   * Tạo tệp `backend/.env` từ `.env.example` và cấu hình cổng PostgreSQL thành `5445`.
-   * Khởi chạy PostgreSQL Container thông qua `docker-compose.yml`.
-   * Cài đặt toàn bộ thư viện (`npm install`) cho cả frontend và backend.
-   * Chạy Prisma database migration (`prisma db push`).
+## API chính
 
-### Cách 2: Khởi chạy thủ công
+```
+POST /auth/register | login | logout | me
+GET/POST /family-trees (+ /my, /discover) · PATCH/DELETE /family-trees/:ftId
+GET/POST /family-trees/:ftId/persons (+ search) · PUT/DELETE .../persons/:pid
+POST/DELETE /family-trees/:ftId/relationships · GET .../tree-data
+GET/PATCH/DELETE /family-trees/:ftId/members ...
+GET/POST/DELETE /family-trees/:ftId/invitations · GET /invitations/:token · POST .../accept | reject
+GET/POST/PUT/DELETE /family-trees/:ftId/events | /news (+ /:id/publish) | /milestones
+GET /family-trees/:ftId/audit-logs (sắp ghép UI) · PATCH .../settings · POST .../transfer-ownership
+```
 
-1. **Khởi động database qua Docker Compose:**
-   Mở **Docker Desktop**, chạy lệnh sau ở thư mục gốc:
-   ```bash
-   docker compose -f docker/docker-compose.yml up -d
-   ```
-   *(PostgreSQL sẽ chạy tại cổng `5445`)*
+## Quy tắc phân quyền (trong từng gia phả)
 
-2. **Cấu hình & khởi chạy Backend (NestJS):**
-   ```bash
-   cd backend
-   npm install
-   # Sao chép và cấu hình file .env phù hợp với cổng 5445
-   cp .env.example .env
-   # Thực hiện đồng bộ cấu trúc bảng và chạy dev server
-   npx prisma db push
-   npm run dev
-   ```
-   *Backend chạy tại: `http://localhost:4000`*
+| Chức năng | VIEWER | EDITOR | ADMIN | OWNER |
+|---|:-:|:-:|:-:|:-:|
+| Xem cây & phả hệ | ✅ | ✅ | ✅ | ✅ |
+| Thêm/sửa Person & quan hệ (Vợ/chồng) | ❌ | ✅ | ✅ | ✅ |
+| Xóa Person | ❌ | ❌ | ✅ | ✅ |
+| Xem Cột mốc, Tin tức (Published), Sự kiện | ✅ | ✅ | ✅ | ✅ |
+| Xem Tin tức nội bộ (Draft) | ❌ | ❌ | ✅ | ✅ |
+| Thêm/sửa/xóa Cột mốc, Tin tức, Sự kiện, Xuất bản | ❌ | ❌ | ✅ | ✅ |
+| Mời / duyệt / đổi vai trò | ❌ | ❌ | ✅ | ✅ |
+| Đổi privacy / settings / chuyển quyền / xóa cây | ❌ | ❌ | ❌ | ✅ |
 
-3. **Khởi chạy Frontend (Vite):**
-   ```bash
-   cd ../frontend
-   npm install
-   npm run dev
-   ```
-   *Frontend chạy tại: `http://localhost:3000`*
-
----
-
-## 🔑 Tài khoản kiểm thử (Demo Accounts)
-
-Hệ thống đã được nạp sẵn dữ liệu mẫu sau khi chạy `npm run db:seed`:
-
-| Vai trò | Email | Mật khẩu | Quyền hạn |
-| :--- | :--- | :--- | :--- |
-| **SUPER_ADMIN** | `admin@giapha.com` | `Admin@123` | Toàn quyền (Thêm, sửa, xóa thành viên dòng họ, xuất bản tin tức, tạo sự kiện) |
-| **MEMBER** | `member@giapha.com` | `Member@123` | Xem phả hệ và nhận các thông báo của gia tộc |
-
----
-
-## API Chính
-
-| Method | Endpoint | Mô tả |
-|--------|----------|-------|
-| POST | `/auth/login` | Đăng nhập |
-| POST | `/auth/register` | Đăng ký |
-| GET | `/members` | Danh sách thành viên |
-| GET | `/members/tree` | Cây gia phả |
-| GET | `/family-tree` | Cây đầy đủ |
-| GET/POST/PUT/DELETE | `/news` | Tin tức CRUD |
-| GET/POST/PUT/DELETE | `/events` | Sự kiện CRUD |
-
-## Roles
-
-| Role | Quyền |
-|------|-------|
-| GUEST | Chỉ xem |
-| MEMBER | Xem, sửa hồ sơ |
-| ADMIN | Quản lý nội dung |
-| SUPER_ADMIN | Toàn quyền |
-
-## 📖 Xem thêm
-
-- [Quy tắc phát triển](docs/rules/rule_AI.md)
-- [Kế hoạch phát triển](docs/plans/plan.md)
-- [Kiến trúc hệ thống](docs/architecture/architecture.md)
-- [Hướng dẫn cài đặt](docs/guides/setup-guide.md)
-- [Nhật ký thay đổi](logs/CHANGELOG.md)
+## 📖 Tài liệu
+- Kế hoạch kiến trúc: `docs/plans/plan-multi-tenant.md`
+- Nhật ký thay đổi: `logs/CHANGELOG.md`
+- Backup DB trước migration: `logs/db-backup-pre-multitenant.sql`

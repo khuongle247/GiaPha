@@ -22,5 +22,5 @@
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "exclude": ["node_modules", "dist", "prisma"]
+  "exclude": ["node_modules", "dist", "prisma", "test"]
 }

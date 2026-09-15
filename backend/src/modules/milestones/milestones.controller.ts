@@ -1,52 +1,64 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
-  Put,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Request,
   UseGuards,
 } from '@nestjs/common';
 import { MilestonesService } from './milestones.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
-import { CreateMilestoneDto } from './dto/create-milestone.dto';
-import { UpdateMilestoneDto } from './dto/update-milestone.dto';
+import {
+  FtMembershipGuard,
+  FtRoles,
+  OptionalJwtAuthGuard,
+} from '../../common/guards/ft-membership.guard';
+import { CreateMilestoneDto, UpdateMilestoneDto } from './dto/milestone.dto';
 
-@Controller('milestones')
+@Controller('family-trees/:ftId/milestones')
+@UseGuards(OptionalJwtAuthGuard, FtMembershipGuard)
 export class MilestonesController {
   constructor(private milestonesService: MilestonesService) {}
 
   @Get()
-  async findAll() {
-    return this.milestonesService.findAll();
-  }
-
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.milestonesService.findOne(id);
+  list(@Param('ftId') ftId: string) {
+    return this.milestonesService.list(ftId);
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'SUPER_ADMIN')
-  async create(@Body() data: CreateMilestoneDto) {
-    return this.milestonesService.create(data);
+  @UseGuards(JwtAuthGuard)
+  @FtRoles('ADMIN', 'OWNER')
+  create(
+    @Param('ftId') ftId: string,
+    @Request() req: any,
+    @Body() dto: CreateMilestoneDto,
+  ) {
+    return this.milestonesService.create(ftId, { userId: req.user.id }, req.ip ?? null, dto);
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'SUPER_ADMIN')
-  async update(@Param('id') id: string, @Body() data: UpdateMilestoneDto) {
-    return this.milestonesService.update(id, data);
+  @UseGuards(JwtAuthGuard)
+  @FtRoles('ADMIN', 'OWNER')
+  update(
+    @Param('ftId') ftId: string,
+    @Param('id') id: string,
+    @Request() req: any,
+    @Body() dto: UpdateMilestoneDto,
+  ) {
+    return this.milestonesService.update(ftId, id, { userId: req.user.id }, req.ip ?? null, dto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'SUPER_ADMIN')
-  async remove(@Param('id') id: string) {
-    return this.milestonesService.remove(id);
+  @UseGuards(JwtAuthGuard)
+  @FtRoles('ADMIN', 'OWNER')
+  remove(
+    @Param('ftId') ftId: string,
+    @Param('id') id: string,
+    @Request() req: any,
+  ) {
+    return this.milestonesService.remove(ftId, id, { userId: req.user.id }, req.ip ?? null);
   }
 }
